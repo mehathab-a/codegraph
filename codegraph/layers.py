@@ -31,13 +31,18 @@ class LayerClassifier:
 
         if ext in (".jsx", ".tsx", ".vue", ".svelte", ".css", ".scss", ".html"):
             return "frontend"
-        if self.in_folder(lower, ["frontend", "client", "web", "ui", "components", "pages"]):
+        if self.in_folder(lower, ["frontend", "client", "web", "ui", "components", "pages", "hooks", "store", "styles"]):
+            return "frontend"
+        if ext in JS_EXTS and re.search(r"""from\s+['"]react['"]|from\s+['"]vue['"]""", text):
             return "frontend"
 
         if self.in_folder(lower, ["api", "routes", "routers", "controllers", "endpoints"]):
             return "api"
         route_decorator = r"^\s*@\w+\.(get|post|put|patch|delete|route|websocket)\("
         if ext in PY_EXTS and re.search(route_decorator, text, re.MULTILINE):
+            return "api"
+        route_pattern = r"""\b(?:app|router|server|fastify)\.(?:get|post|put|patch|delete)\s*\(\s*['"`][^'"`]+['"`]"""
+        if ext in JS_EXTS and re.search(route_pattern, text, re.IGNORECASE):
             return "api"
 
         data_folders = ["db", "database", "models", "migrations", "schemas", "data", "etl", "pipelines"]

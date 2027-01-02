@@ -6,11 +6,16 @@ from .python_parser import PythonParser
 
 
 class ParserFactory:
+    def __init__(self):
+        self.cache = {}
+
     def get(self, ext):
         if ext in PY_EXTS:
             return PythonParser()
         if ext in JS_EXTS:
-            return JavaScriptParser.for_extension(ext) or BlockParser()
+            if ext not in self.cache:
+                self.cache[ext] = JavaScriptParser.for_extension(ext) or BlockParser()
+            return self.cache[ext]
         return BlockParser()
 
     def parse(self, source):
